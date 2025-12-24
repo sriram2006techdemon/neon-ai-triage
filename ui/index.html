@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Hospital Triage System</title>
+  <style>
+    body { font-family: Arial; margin: 40px; }
+    button { padding: 8px; margin: 5px; }
+    img { border: 1px solid #ccc; margin-top: 10px; }
+    pre { background: #f4f4f4; padding: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>🏥 Hospital Triage System</h1>
+
+<label>Language:</label>
+<select id="lang">
+  <option value="en">English</option>
+  <option value="hi">Hindi</option>
+  <option value="ta">Tamil</option>
+</select>
+
+<h2>Create Patient</h2>
+<input id="name" placeholder="Name"><br>
+<input id="age" placeholder="Age"><br>
+<input id="spo2" placeholder="SpO2"><br>
+<input id="hr" placeholder="Heart Rate"><br>
+<button onclick="createPatient()">Create</button>
+
+<h3>Response</h3>
+<pre id="result"></pre>
+<img id="qr">
+
+<h2>Priority Queue</h2>
+<button onclick="loadQueue()">Load Queue</button>
+<pre id="queue"></pre>
+
+<h2>Navigation</h2>
+<button onclick="navigate()">Get Directions</button>
+<pre id="nav"></pre>
+
+<script>
+let visitId = "";
+
+async function createPatient() {
+  const lang = document.getElementById("lang").value;
+  const res = await fetch(`http://127.0.0.1:3000/patients?lang=${lang}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: name.value,
+      age: Number(age.value),
+      spo2: Number(spo2.value),
+      heart_rate: Number(hr.value)
+    })
+  });
+
+  const data = await res.json();
+  visitId = data.visit_id;
+
+  result.textContent = JSON.stringify(data, null, 2);
+  qr.src = "data:image/png;base64," + data.qr_code_base64;
+}
+
+async function loadQueue() {
+  const res = await fetch("http://127.0.0.1:3000/queue");
+  queue.textContent = JSON.stringify(await res.json(), null, 2);
+}
+
+async function navigate() {
+  const res = await fetch(`http://127.0.0.1:3000/navigate?visit_id=${visitId}`);
+  nav.textContent = JSON.stringify(await res.json(), null, 2);
+}
+</script>
+
+</body>
+</html>
